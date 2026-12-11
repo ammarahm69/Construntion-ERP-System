@@ -25,6 +25,10 @@ export function WorkspaceProvider({ children, initialData, demo }: { children: R
   }, [demo]);
 
   useEffect(() => {
+    if (!demo) setData(initialData);
+  }, [demo, initialData]);
+
+  useEffect(() => {
     if (demo) localStorage.setItem(storageKey, JSON.stringify(data));
   }, [data, demo]);
 

@@ -32,6 +32,10 @@ async function addActivity(supabase: Awaited<ReturnType<typeof createClient>>, o
   await supabase.from("activity_logs").insert({ organization_id: orgId, actor_id: actorId, action, entity_type: entity, details: { target } });
 }
 
+function revalidateWorkspace() {
+  revalidatePath("/", "layout");
+}
+
 export async function saveRecord(input: { entity: Entity; id?: string; values: Record<string, unknown> }): Promise<Result> {
   const requestedEntity = entitySchema.safeParse(input.entity);
   if (!requestedEntity.success) return { ok: false, error: "Unsupported record type." };
@@ -57,8 +61,7 @@ export async function saveRecord(input: { entity: Entity; id?: string; values: R
     }
     const label = String((values as Record<string, unknown>).name || (values as Record<string, unknown>).title || (values as Record<string, unknown>).full_name || "record");
     await addActivity(supabase, profile.organization_id, user.id, input.id ? "updated" : "created", entity, label);
-    revalidatePath("/");
-    revalidatePath(`/${entity === "inventory_items" ? "inventory" : entity}`);
+    revalidateWorkspace();
     return { ok: true, data: result.data };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Something went wrong." };
@@ -75,8 +78,7 @@ export async function deleteRecord(entityInput: string, id: string): Promise<Res
     const { error } = await supabase.from(entity.data).delete().eq("id", id).eq("organization_id", profile.organization_id);
     if (error) return { ok: false, error: error.message };
     await addActivity(supabase, profile.organization_id, user.id, "deleted", entity.data, id);
-    revalidatePath("/");
-    revalidatePath(`/${entity.data === "inventory_items" ? "inventory" : entity.data}`);
+    revalidateWorkspace();
     return { ok: true, data: id };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Something went wrong." };
@@ -92,8 +94,7 @@ export async function adjustInventory(input: { id: string; quantity: number; tra
     const { data, error } = await supabase.rpc("adjust_inventory_stock", { p_item_id: parsed.data.id, p_quantity: parsed.data.quantity, p_type: parsed.data.transaction_type, p_note: parsed.data.note });
     if (error) return { ok: false, error: error.message };
     await addActivity(supabase, profile.organization_id, user.id, "adjusted stock", "inventory_items", parsed.data.note || parsed.data.transaction_type);
-    revalidatePath("/inventory");
-    revalidatePath("/");
+    revalidateWorkspace();
     return { ok: true, data };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Stock could not be adjusted." };

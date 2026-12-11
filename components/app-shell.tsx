@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, BarChart3, Bell, Building2, CheckSquare, ChevronLeft, ChevronRight, CircleHelp, LayoutDashboard, LogOut, Menu, Package, Plus, Search, Settings, Users, Wallet } from "lucide-react";
+import { BarChart3, Bell, Building2, CheckSquare, ChevronLeft, ChevronRight, CircleHelp, LayoutDashboard, LogOut, Menu, Package, Plus, Search, Settings, Users, Wallet } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import { useWorkspace } from "@/components/workspace-provider";
 
@@ -55,7 +55,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     </aside>
     <main className="main-area">
       <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={19}/></button><div className="crumb"><span>Workspace</span><i>/</i><b>{pathname === "/" ? "Overview" : pathname.split("/")[1]?.replaceAll("-", " ").replace(/^./, (s) => s.toUpperCase())}</b></div><div className="top-actions"><form className="search-box" onSubmit={submitSearch}><Search size={15}/><input ref={searchInput} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search this workspace..." aria-label="Search workspace"/><kbd>⌘ K</kbd></form><div className="popover-wrap"><button className="icon-button" onClick={() => setNoticesOpen(!noticesOpen)} aria-label="Recent activity"><Bell size={16}/>{data.activities.length > 0 && <span className="notification-dot"/>}</button>{noticesOpen && <div className="popover notification-popover"><b>Recent activity</b>{data.activities.slice(0,3).map((activity) => <span key={activity.id}>{activity.actor} {activity.action} <strong>{activity.target}</strong></span>)}</div>}</div><span className="top-divider"/><span className="avatar avatar-top">{initials}</span>{quickItems.length>0&&<div className="popover-wrap"><button className="button button-primary quick-add" onClick={() => setQuickOpen(!quickOpen)}><Plus size={15}/> Quick add</button>{quickOpen && <div className="popover quick-popover">{quickItems.map(([label,href]) => <Link key={label} href={href} onClick={() => setQuickOpen(false)}><Plus size={13}/>{label}</Link>)}</div>}</div>}</div></header>
-      {(demo || data.organization.is_demo_workspace) && <div className="demo-banner"><span><Activity size={14}/> DEMO DATA</span><p>{demo ? "This workspace uses sample records stored in this browser. Connect Supabase to create a private, persistent workspace." : "This organization was initialized with sample records. Add your own projects and remove the sample records as needed."}</p><Link href="/settings">Workspace settings</Link></div>}
       <div className="workspace-content">{children}</div>
     </main>
   </div>;
