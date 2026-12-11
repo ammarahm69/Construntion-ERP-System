@@ -54,8 +54,22 @@ export async function createWorkspaceAction(_previous: AuthState, formData: Form
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) return { error: "Sign in again to finish creating your workspace." };
-  const { data: existing } = await supabase.from("profiles").select("id").eq("id", user.id).maybeSingle();
-  if (existing) redirect("/");
+  const { data: existing } = await supabase.from("profiles").select("id,organization_id").eq("id", user.id).maybeSingle();
+  if (existing) {
+    // A previous onboarding attempt can create the workspace/profile before sample seeding fails.
+    // Let the user retry that seed after the database migration has been repaired.
+    if (parsed.data.seed_demo) {
+      const [{ data: organization }, { data: projects }] = await Promise.all([
+        supabase.from("organizations").select("is_demo_workspace").eq("id", existing.organization_id).maybeSingle(),
+        supabase.from("projects").select("id").eq("organization_id", existing.organization_id).limit(1),
+      ]);
+      if (organization?.is_demo_workspace && projects?.length === 0) {
+        const { error: seedError } = await supabase.rpc("seed_demo_workspace", { p_org: existing.organization_id });
+        if (seedError) return { error: `Workspace exists, but sample records could not be added: ${seedError.message}` };
+      }
+    }
+    redirect("/");
+  }
   const { data: organization, error: organizationError } = await supabase.from("organizations").insert({ name: parsed.data.name, created_by: user.id, is_demo_workspace: parsed.data.seed_demo }).select("id").single();
   if (organizationError || !organization) return { error: organizationError?.message || "Could not create your workspace." };
   const name = String(user.user_metadata?.full_name || user.email?.split("@")[0] || "Workspace Admin");

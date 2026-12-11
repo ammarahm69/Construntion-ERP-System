@@ -5,7 +5,8 @@ import { hasSupabaseConfig } from "./config";
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!hasSupabaseConfig) return response;
-  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  const apiKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, apiKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet) {

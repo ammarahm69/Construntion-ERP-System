@@ -17,12 +17,12 @@ Open http://localhost:3000. Without Supabase credentials, the sample workspace i
 ## Supabase setup
 
 1. Create a Supabase project.
-2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` using the project URL and publishable/anon key. Set `NEXT_PUBLIC_SITE_URL` to the local or deployed origin for password recovery links.
+2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` using the project API URL and publishable key. The app also accepts the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Set `NEXT_PUBLIC_SITE_URL` to the local or deployed origin for password recovery links.
 3. Apply the SQL files under `supabase/migrations` in numeric order using the Supabase SQL editor or Supabase CLI (`supabase db push`). They create the organization model, tenant constraints, RLS policies, stock adjustment RPC, and demo workspace seeder.
 4. In Supabase Auth settings, configure the site URL and redirect allow-list to include `http://localhost:3000/auth/callback` and your deployed `/auth/callback` URL. Enable email verification according to your organization's policy.
 5. Register from `/register`, verify your email if enabled, sign in, then create the first workspace. The first user becomes its administrator. The onboarding sample-data option seeds four construction projects, 15 tasks, 12 materials, 15 expenses, and six team members.
 
-The browser uses only the Supabase anon key. Row Level Security and server-side membership checks guard tenant data. Do not add a service-role key to `NEXT_PUBLIC_*` variables or browser code.
+The browser uses only the Supabase publishable key (or the legacy anon key). Row Level Security and server-side membership checks guard tenant data. Never add a secret/service-role key or database password to `NEXT_PUBLIC_*` variables or browser code.
 
 ## Main workflows
 
@@ -51,7 +51,7 @@ The browser-only preview requires no account and uses clearly labeled sample rec
 ## Vercel deployment
 
 1. Import this repository into Vercel and select the Next.js framework preset.
-2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL` to the Vercel environment settings for each target environment.
+2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL` to the Vercel environment settings for each target environment.
 3. Apply the Supabase migrations and add the deployment's `/auth/callback` URL to Supabase Auth's redirect allow-list.
 4. Deploy with the default build command (`npm run build`) and start command managed by Vercel.
 
